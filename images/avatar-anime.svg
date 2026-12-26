@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" role="img" aria-labelledby="t">
+  <title id="t">Illustration animée : monogramme SS entouré d'outils de data analyst</title>
+  <defs>
+    <clipPath id="arche">
+      <path d="M0 150A150 150 0 0 1 300 150V324a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16Z"/>
+    </clipPath>
+    <linearGradient id="fond" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f1ece1"/>
+    </linearGradient>
+    <linearGradient id="or" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD98A"/>
+      <stop offset="1" stop-color="#C8920F"/>
+    </linearGradient>
+    <linearGradient id="aire" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C8920F" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#C8920F" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFD98A" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#FFD98A" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="points" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#141414" fill-opacity=".07"/>
+    </pattern>
+    <style>
+      .orbite{transform-origin:150px 150px;animation:tourne 32s linear infinite}
+      .orbite2{transform-origin:150px 150px;animation:tourne 22s linear infinite reverse}
+      .puce{transform-box:fill-box;transform-origin:center;animation:tourne 32s linear infinite reverse}
+      .puce2{transform-box:fill-box;transform-origin:center;animation:tourne 22s linear infinite}
+      .pointille{transform-origin:150px 150px;animation:tourne 60s linear infinite}
+      @keyframes tourne{to{transform:rotate(360deg)}}
+      .flotte{animation:flotte 6s ease-in-out infinite}
+      @keyframes flotte{50%{transform:translateY(-5px)}}
+      .halo{animation:respire 5s ease-in-out infinite}
+      @keyframes respire{50%{opacity:.55}}
+      .trace{stroke-dasharray:600;animation:trace 5s ease-in-out infinite}
+      @keyframes trace{0%{stroke-dashoffset:600}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-600}}
+      .aire{animation:aire 5s ease-in-out infinite}
+      @keyframes aire{0%,20%{opacity:0}45%,85%{opacity:1}100%{opacity:0}}
+      .b{transform-box:fill-box;transform-origin:bottom;animation:pousse 5s cubic-bezier(.5,0,.3,1) infinite}
+      .b2{animation-delay:.12s}.b3{animation-delay:.24s}.b4{animation-delay:.36s}.b5{animation-delay:.48s}.b6{animation-delay:.6s}
+      @keyframes pousse{0%{transform:scaleY(.2)}30%,85%{transform:scaleY(1)}100%{transform:scaleY(.2)}}
+      .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.6s ease-in-out infinite}
+      @keyframes pulse{50%{transform:scale(1.5);opacity:.35}}
+      @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+    </style>
+  </defs>
+
+  <g clip-path="url(#arche)">
+    <rect width="300" height="340" fill="url(#fond)"/>
+    <rect width="300" height="340" fill="url(#points)"/>
+    <circle class="halo" cx="150" cy="150" r="120" fill="url(#halo)"/>
+
+    <!-- anneaux -->
+    <circle cx="150" cy="150" r="128" fill="none" stroke="#141414" stroke-opacity=".07"/>
+    <circle class="pointille" cx="150" cy="150" r="100" fill="none" stroke="#141414" stroke-opacity=".18" stroke-dasharray="1.5 7" stroke-linecap="round"/>
+    <circle cx="150" cy="150" r="76" fill="none" stroke="#141414" stroke-opacity=".08"/>
+
+    <!-- outils en orbite -->
+    <g class="orbite" font-family="'Times New Roman', Times, serif" font-weight="700" text-anchor="middle">
+      <g class="puce"><rect x="130" y="36" width="40" height="28" rx="14" fill="#141414"/><text x="150" y="55" font-size="15" fill="#FFD98A">R</text></g>
+      <g class="puce"><rect x="229" y="182" width="52" height="28" rx="14" fill="#fff" stroke="#141414" stroke-opacity=".15"/><text x="255" y="201" font-size="14" fill="#141414">SQL</text></g>
+      <g class="puce"><rect x="19" y="182" width="60" height="28" rx="14" fill="#fff" stroke="#141414" stroke-opacity=".15"/><text x="49" y="201" font-size="14" fill="#141414">Python</text></g>
+    </g>
+    <g class="orbite2">
+      <circle class="puce2" cx="150" cy="250" r="5" fill="#DE1212"/>
+      <circle class="puce2" cx="76" cy="150" r="3.5" fill="#C8920F"/>
+      <circle class="puce2" cx="224" cy="150" r="3" fill="#141414"/>
+    </g>
+
+    <!-- monogramme -->
+    <g class="flotte">
+      <circle cx="150" cy="150" r="60" fill="none" stroke="url(#or)" stroke-width="1.5"/>
+      <circle cx="150" cy="150" r="52" fill="#141414"/>
+      <text x="150" y="166" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="46" font-weight="700" letter-spacing="1" fill="url(#or)">SS</text>
+    </g>
+
+    <!-- mini graphique en bas -->
+    <g transform="translate(0 4)">
+      <line x1="40" y1="314" x2="260" y2="314" stroke="#141414" stroke-opacity=".2"/>
+      <g fill="#141414" fill-opacity=".09">
+        <rect class="b"    x="52"  y="290" width="16" height="24" rx="3"/>
+        <rect class="b b2" x="84"  y="282" width="16" height="32" rx="3"/>
+        <rect class="b b3" x="116" y="294" width="16" height="20" rx="3"/>
+        <rect class="b b4" x="148" y="276" width="16" height="38" rx="3"/>
+        <rect class="b b5" x="180" y="270" width="16" height="44" rx="3"/>
+        <rect class="b b6" x="212" y="262" width="16" height="52" rx="3"/>
+      </g>
+      <path class="aire" d="M44 300 C80 294 100 286 128 290 S188 272 214 266 S244 252 256 248 L256 314 L44 314 Z" fill="url(#aire)"/>
+      <path class="trace" d="M44 300 C80 294 100 286 128 290 S188 272 214 266 S244 252 256 248" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round"/>
+      <circle class="pulse" cx="256" cy="248" r="5" fill="#DE1212"/>
+    </g>
+  </g>
+
+  <!-- contour fin de l'arche -->
+  <path d="M.5 150A149.5 149.5 0 0 1 299.5 150V324a15.5 15.5 0 0 1-15.5 15.5H16A15.5 15.5 0 0 1 .5 324Z" fill="none" stroke="#141414" stroke-opacity=".1"/>
+</svg>

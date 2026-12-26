@@ -1,0 +1,111 @@
+// Import complet en UNE SEULE requête (Neo4j 5 / Cypher 25) à partir des 4 CSV du workspace FME naruto_etl.fmw
+// Copier tout le texte ci-dessous dans le Browser et l'exécuter une seule fois.
+// Les 4 CSV doivent être dans le dossier import de la base.
+// Les blocs sont enchaînés par "WITH count(*) AS etape" : chaque lecture de fichier attend la fin de la précédente.
+// Résultat attendu : 3582 nœuds et 16535 relations.
+
+LOAD CSV WITH HEADERS FROM 'file:///autres_noeuds.csv' AS row
+WITH row WHERE row.type = 'Village'
+MERGE (n:Village {num_village: toInteger(row.id)}) SET n.nom_village = row.nom
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///autres_noeuds.csv' AS row
+WITH row WHERE row.type = 'Bataille'
+MERGE (n:Bataille {num_bataille: toInteger(row.id)}) SET n.nom_bataille = row.nom
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///autres_noeuds.csv' AS row
+WITH row WHERE row.type = 'Pouvoir'
+MERGE (n:Pouvoir {num_pouvoir: toInteger(row.id)}) SET n.titre_pouvoir = row.nom
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///autres_noeuds.csv' AS row
+WITH row WHERE row.type = 'Doubleur'
+MERGE (n:Doubleur {num_doubleur: toInteger(row.id)}) SET n.nom_doubleur = row.nom
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///autres_noeuds.csv' AS row
+WITH row WHERE row.type = 'DemonQueue'
+MERGE (n:DemonQueue {num_demon: toInteger(row.id)})
+SET n.nom_demon = row.nom, n.nombre_queue = toInteger(row.nombre_queue)
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///episodes.csv' AS row
+MERGE (s:Saison {num_saison: toInteger(row.num_saison)})
+SET s.titre_saison = row.titre_saison, s.serie = row.serie, s.date_sortie_france = date(row.date_sortie_france)
+MERGE (e:Episode {id_episode: toInteger(row.id_episode)})
+SET e.num_episode = toInteger(row.num_episode), e.titre_episode = row.titre_episode,
+    e.date_sortie = date(row.date_sortie), e.lier_au_mangas = (row.lier_au_mangas = 'true')
+MERGE (s)-[:CONTIENT]->(e)
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///personnages.csv' AS row
+MERGE (p:Personnage {num_personnage: toInteger(row.num_personnage)})
+SET p.nom_personnage = row.nom_personnage, p.prenom_personnage = row.prenom_personnage
+FOREACH (l IN split(coalesce(row.label, ''), ';') |
+  FOREACH (_ IN CASE WHEN l = 'Ninja' THEN [1] ELSE [] END | SET p:Ninja)
+  FOREACH (_ IN CASE WHEN l = 'Habitant' THEN [1] ELSE [] END | SET p:Habitant)
+  FOREACH (_ IN CASE WHEN l = 'Animal' THEN [1] ELSE [] END | SET p:Animal)
+  FOREACH (_ IN CASE WHEN l = 'DemonAQueues' THEN [1] ELSE [] END | SET p:DemonAQueues)
+  FOREACH (_ IN CASE WHEN l = 'Ennemi' THEN [1] ELSE [] END | SET p:Ennemi)
+  FOREACH (_ IN CASE WHEN l = 'NinjaDeserteur' THEN [1] ELSE [] END | SET p:NinjaDeserteur)
+  FOREACH (_ IN CASE WHEN l = 'NinjaMedecin' THEN [1] ELSE [] END | SET p:NinjaMedecin)
+  FOREACH (_ IN CASE WHEN l = 'NinjaSensoriel' THEN [1] ELSE [] END | SET p:NinjaSensoriel)
+  FOREACH (_ IN CASE WHEN l = 'Jinchuriki' THEN [1] ELSE [] END | SET p:Jinchuriki)
+  FOREACH (_ IN CASE WHEN l = 'Sannin' THEN [1] ELSE [] END | SET p:Sannin)
+  FOREACH (_ IN CASE WHEN l = 'Kage' THEN [1] ELSE [] END | SET p:Kage)
+  FOREACH (_ IN CASE WHEN l = 'Ermite' THEN [1] ELSE [] END | SET p:Ermite)
+  FOREACH (_ IN CASE WHEN l = 'Daimyo' THEN [1] ELSE [] END | SET p:Daimyo)
+  FOREACH (_ IN CASE WHEN l = 'Samourai' THEN [1] ELSE [] END | SET p:Samourai)
+  FOREACH (_ IN CASE WHEN l = 'Akatsuki' THEN [1] ELSE [] END | SET p:Akatsuki)
+  FOREACH (_ IN CASE WHEN l = 'Protagoniste' THEN [1] ELSE [] END | SET p:Protagoniste)
+  FOREACH (_ IN CASE WHEN l = 'Antagoniste' THEN [1] ELSE [] END | SET p:Antagoniste)
+  FOREACH (_ IN CASE WHEN l = 'Secondaire' THEN [1] ELSE [] END | SET p:Secondaire)
+)
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///personnages.csv' AS row
+WITH row WHERE row.num_village IS NOT NULL AND row.num_village <> ''
+MATCH (p:Personnage {num_personnage: toInteger(row.num_personnage)})
+MATCH (v:Village {num_village: toInteger(row.num_village)})
+MERGE (p)-[:VIENT_DE]->(v)
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///relations.csv' AS row
+WITH row WHERE row.type = 'APPARAIT_DANS'
+MATCH (a:Personnage {num_personnage: toInteger(row.id_debut)})
+MATCH (b:Episode {id_episode: toInteger(row.id_fin)})
+MERGE (a)-[:APPARAIT_DANS]->(b)
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///relations.csv' AS row
+WITH row WHERE row.type = 'POSSEDE'
+MATCH (a:Personnage {num_personnage: toInteger(row.id_debut)})
+MATCH (b:Pouvoir {num_pouvoir: toInteger(row.id_fin)})
+MERGE (a)-[:POSSEDE]->(b)
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///relations.csv' AS row
+WITH row WHERE row.type = 'LIE_A'
+MATCH (a:Personnage {num_personnage: toInteger(row.id_debut)})
+MATCH (b:Personnage {num_personnage: toInteger(row.id_fin)})
+MERGE (a)-[r:LIE_A]->(b) SET r.type_lien = row.type_lien
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///relations.csv' AS row
+WITH row WHERE row.type = 'PARTICIPE_A'
+MATCH (a:Personnage {num_personnage: toInteger(row.id_debut)})
+MATCH (b:Bataille {num_bataille: toInteger(row.id_fin)})
+MERGE (a)-[r:PARTICIPE_A]->(b) SET r.camp = row.camp
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///relations.csv' AS row
+WITH row WHERE row.type = 'COMPORTE'
+MATCH (a:Episode {id_episode: toInteger(row.id_debut)})
+MATCH (b:Bataille {num_bataille: toInteger(row.id_fin)})
+MERGE (a)-[:COMPORTE]->(b)
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///relations.csv' AS row
+WITH row WHERE row.type = 'DOUBLE'
+MATCH (a:Doubleur {num_doubleur: toInteger(row.id_debut)})
+MATCH (b:Personnage {num_personnage: toInteger(row.id_fin)})
+MERGE (a)-[:DOUBLE]->(b)
+WITH count(*) AS etape
+LOAD CSV WITH HEADERS FROM 'file:///relations.csv' AS row
+WITH row WHERE row.type = 'HEBERGE'
+MATCH (a:Jinchuriki {num_personnage: toInteger(row.id_debut)})
+MATCH (b:DemonQueue {num_demon: toInteger(row.id_fin)})
+MERGE (a)-[:HEBERGE]->(b)
+WITH count(*) AS etape
+MATCH (n)
+WITH count(n) AS noeuds
+MATCH ()-[r]->()
+RETURN noeuds, count(r) AS relations
